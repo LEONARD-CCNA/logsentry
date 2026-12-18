@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>LogSentry report</title>
+<style>
+:root{--ink:#1b2430;--muted:#5b6573;--rule:#dde1e6;--paper:#ffffff;--band:#f4f6f8;
+--critical:#9b1c1c;--high:#c2410c;--medium:#a16207;--low:#3f5f7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--band);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:40px 24px 64px}
+header{margin-bottom:28px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.meta{color:var(--muted);margin:0}
+.totals{display:flex;flex-wrap:wrap;gap:28px;margin:24px 0 8px;padding:0;list-style:none}
+.totals li{display:flex;align-items:baseline;gap:8px}
+.totals b{font-size:30px;font-variant-numeric:tabular-nums}
+.totals .critical b{color:var(--critical)}.totals .high b{color:var(--high)}
+.totals .medium b{color:var(--medium)}.totals .low b{color:var(--low)}
+table{width:100%;table-layout:fixed;border-collapse:collapse;background:var(--paper);border:1px solid var(--rule)}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--rule)}
+th{font-size:13px;font-weight:600;color:var(--muted);background:var(--band)}
+tr:last-child td{border-bottom:0}
+.sev{display:inline-block;min-width:74px;padding:2px 8px;border-radius:3px;font-size:12px;font-weight:700;color:#fff;text-align:center;text-transform:capitalize}
+.sev.critical{background:var(--critical)}.sev.high{background:var(--high)}
+.sev.medium{background:var(--medium)}.sev.low{background:var(--low)}
+.subject{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+.when{color:var(--muted);font-size:13px}
+.title{font-weight:600}
+.summary{margin:2px 0 0}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--low);font-size:13px}
+pre{margin:8px 0 0;padding:10px 12px;background:#0f1720;color:#e6edf3;border-radius:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.5}
+pre span{color:#8b98a5}
+a{color:var(--low)}
+.empty{background:var(--paper);border:1px solid var(--rule);padding:28px;font-size:17px}
+footer{margin-top:28px;color:var(--muted);font-size:13px}
+@media (max-width:760px){thead,colgroup{display:none}table,tbody{display:block;width:100%}.totals{gap:18px}tr,td{display:block}td{border:0;padding:6px 14px;width:auto!important}
+tr{border-bottom:1px solid var(--rule);padding:8px 0}table{table-layout:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>LogSentry report</h1>
+<p class="meta">3 file(s), 617 events covering 17 Dec 2026 22:01 to 18 Dec 2026 09:59. Generated 18 Dec 2026 17:32.</p>
+<ul class="totals"><li class="critical"><b>1</b> critical</li><li class="high"><b>5</b> high</li><li class="medium"><b>4</b> medium</li><li class="low"><b>2</b> low</li></ul>
+</header>
+<table><colgroup><col style="width:104px"><col><col style="width:150px"><col style="width:150px"><col style="width:96px"></colgroup><thead><tr><th>Severity</th><th>Alert</th><th>Source</th><th>When</th><th>ATT&amp;CK</th></tr></thead><tbody><tr><td><span class="sev critical">critical</span></td><td><div class="title">Successful login after brute force</div><p class="summary">198.51.100.77 logged in as &#x27;deploy&#x27; (password) after 8 failures. Treat the account as compromised until proven otherwise.</p><details><summary>Evidence</summary><pre><span>auth.log:66</span>  Dec 18 01:08:15 duka-web-01 sshd[6967]: Failed password for deploy from 198.51.100.77 port 38054 ssh2
+<span>auth.log:67</span>  Dec 18 01:08:37 duka-web-01 sshd[63270]: Accepted password for deploy from 198.51.100.77 port 53301 ssh2</pre></details></td><td class="subject">198.51.100.77</td><td class="when">18 Dec 2026 01:05:00 to 01:08:37</td><td><a href="https://attack.mitre.org/techniques/T1078/" target="_blank" rel="noopener">T1078</a></td></tr><tr><td><span class="sev high">high</span></td><td><div class="title">SSH brute force</div><p class="summary">46 failed SSH logins in 3 minutes against 2 accounts: admin, root</p><details><summary>Evidence (showing 5 of 46)</summary><pre><span>auth.log:9</span>  Dec 18 00:14:00 duka-web-01 sshd[38095]: Failed password for admin from 203.0.113.45 port 55395 ssh2
+<span>auth.log:10</span>  Dec 18 00:14:04 duka-web-01 sshd[19969]: Failed password for admin from 203.0.113.45 port 52785 ssh2
+<span>auth.log:11</span>  Dec 18 00:14:07 duka-web-01 sshd[9922]: Failed password for root from 203.0.113.45 port 42726 ssh2
+<span>auth.log:12</span>  Dec 18 00:14:11 duka-web-01 sshd[3947]: Failed password for root from 203.0.113.45 port 41080 ssh2
+<span>auth.log:54</span>  Dec 18 00:16:32 duka-web-01 sshd[55589]: Failed password for admin from 203.0.113.45 port 53954 ssh2</pre></details></td><td class="subject">203.0.113.45</td><td class="when">18 Dec 2026 00:14:00 to 00:16:32</td><td><a href="https://attack.mitre.org/techniques/T1110/001/" target="_blank" rel="noopener">T1110.001</a></td></tr><tr><td><span class="sev high">high</span></td><td><div class="title">SSH brute force</div><p class="summary">8 failed SSH logins in 3 minutes against 4 accounts: backup, deploy, git, ubuntu</p><details><summary>Evidence (showing 5 of 8)</summary><pre><span>auth.log:59</span>  Dec 18 01:05:00 duka-web-01 sshd[12282]: Failed password for deploy from 198.51.100.77 port 33961 ssh2
+<span>auth.log:60</span>  Dec 18 01:05:33 duka-web-01 sshd[24033]: Failed password for ubuntu from 198.51.100.77 port 60827 ssh2
+<span>auth.log:61</span>  Dec 18 01:06:10 duka-web-01 sshd[14206]: Failed password for deploy from 198.51.100.77 port 34978 ssh2
+<span>auth.log:62</span>  Dec 18 01:06:38 duka-web-01 sshd[35681]: Failed password for git from 198.51.100.77 port 50898 ssh2
+<span>auth.log:66</span>  Dec 18 01:08:15 duka-web-01 sshd[6967]: Failed password for deploy from 198.51.100.77 port 38054 ssh2</pre></details></td><td class="subject">198.51.100.77</td><td class="when">18 Dec 2026 01:05:00 to 01:08:15</td><td><a href="https://attack.mitre.org/techniques/T1110/001/" target="_blank" rel="noopener">T1110.001</a></td></tr><tr><td><span class="sev high">high</span></td><td><div class="title">SQL injection</div><p class="summary">4 requests carrying SQL injection payloads. 2 requests got a success response, so check whether the attack worked.</p><details><summary>Evidence</summary><pre><span>access.log:183</span>  203.0.113.9 - - [18/Dec/2026:03:30:05 +0300] &quot;GET /products?id=1%27%20OR%20%271%27=%271 HTTP/1.1&quot; 200 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;
+<span>access.log:184</span>  203.0.113.9 - - [18/Dec/2026:03:30:06 +0300] &quot;GET /products?id=1%20UNION%20SELECT%20NULL,username,password%20FROM%20users-- HTTP/1.1&quot; 500 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;
+<span>access.log:185</span>  203.0.113.9 - - [18/Dec/2026:03:30:09 +0300] &quot;GET /products?id=1%20AND%20SLEEP(5) HTTP/1.1&quot; 200 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;
+<span>access.log:186</span>  203.0.113.9 - - [18/Dec/2026:03:30:11 +0300] &quot;GET /products?id=1%20UNION%20SELECT%20table_name%20FROM%20information_schema.tables-- HTTP/1.1&quot; 500 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;</pre></details></td><td class="subject">203.0.113.9</td><td class="when">18 Dec 2026 03:30:05 to 03:30:11</td><td><a href="https://attack.mitre.org/techniques/T1190/" target="_blank" rel="noopener">T1190</a></td></tr><tr><td><span class="sev high">high</span></td><td><div class="title">Cross-site scripting</div><p class="summary">1 request carrying cross-site scripting payloads. 1 request got a success response, so check whether the attack worked.</p><details><summary>Evidence</summary><pre><span>access.log:207</span>  198.51.100.4 - - [18/Dec/2026:04:05:00 +0300] &quot;GET /search?q=%3Cscript%3Ealert(document.cookie)%3C/script%3E HTTP/1.1&quot; 200 2210 &quot;-&quot; &quot;curl/8.5.0&quot;</pre></details></td><td class="subject">198.51.100.4</td><td class="when">18 Dec 2026 04:05:00</td><td><a href="https://attack.mitre.org/techniques/T1190/" target="_blank" rel="noopener">T1190</a></td></tr><tr><td><span class="sev high">high</span></td><td><div class="title">Repeated sudo denials</div><p class="summary">&#x27;intern&#x27; was refused root 4 times. Commands tried: /bin/bash; /bin/cat /etc/shadow; /usr/bin/passwd root</p><details><summary>Evidence</summary><pre><span>auth.log:95</span>  Dec 18 05:25:00 duka-web-01 sudo:   intern : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/intern ; USER=root ; COMMAND=/bin/cat /etc/shadow
+<span>auth.log:96</span>  Dec 18 05:25:30 duka-web-01 sudo:   intern : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/intern ; USER=root ; COMMAND=/bin/cat /etc/shadow
+<span>auth.log:97</span>  Dec 18 05:25:54 duka-web-01 sudo:   intern : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/intern ; USER=root ; COMMAND=/usr/bin/passwd root
+<span>auth.log:98</span>  Dec 18 05:26:39 duka-web-01 sudo:   intern : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/intern ; USER=root ; COMMAND=/bin/bash</pre></details></td><td class="subject">intern</td><td class="when">18 Dec 2026 05:25:00 to 05:26:39</td><td><a href="https://attack.mitre.org/techniques/T1548/003/" target="_blank" rel="noopener">T1548.003</a></td></tr><tr><td><span class="sev medium">medium</span></td><td><div class="title">SSH username guessing</div><p class="summary">Tried 7 usernames that don&#x27;t exist: ftpuser, oracle, pi, postgres, support, test…</p><details><summary>Evidence (showing 5 of 7)</summary><pre><span>auth.log:73</span>  Dec 18 01:40:00 duka-web-01 sshd[4274]: Invalid user test from 192.0.2.10 port 55545
+<span>auth.log:75</span>  Dec 18 01:40:13 duka-web-01 sshd[8539]: Invalid user oracle from 192.0.2.10 port 37598
+<span>auth.log:77</span>  Dec 18 01:40:25 duka-web-01 sshd[22971]: Invalid user postgres from 192.0.2.10 port 51267
+<span>auth.log:79</span>  Dec 18 01:40:38 duka-web-01 sshd[47265]: Invalid user pi from 192.0.2.10 port 37744
+<span>auth.log:85</span>  Dec 18 01:41:08 duka-web-01 sshd[28328]: Invalid user user1 from 192.0.2.10 port 34864</pre></details></td><td class="subject">192.0.2.10</td><td class="when">18 Dec 2026 01:40:00 to 01:41:08</td><td><a href="https://attack.mitre.org/techniques/T1110/003/" target="_blank" rel="noopener">T1110.003</a></td></tr><tr><td><span class="sev medium">medium</span></td><td><div class="title">Port scan</div><p class="summary">Probed 25 ports in 19 seconds: 21, 22, 23, 25, 53, 80, 110, 135, 139, 143…</p><details><summary>Evidence (showing 5 of 25)</summary><pre><span>ufw.log:17</span>  Dec 18 02:10:00 duka-web-01 kernel: [202606.484] [UFW BLOCK] IN=eth0 OUT= MAC=52:54:00:12:34:56 SRC=198.51.100.23 DST=10.0.0.5 LEN=44 TOS=0x00 PREC=0x00 TTL=49 ID=1 PROTO=TCP SPT=41337 DPT=21 WINDOW=1024 RES=0x00 SYN URGP=0
+<span>ufw.log:18</span>  Dec 18 02:10:01 duka-web-01 kernel: [881801.945] [UFW BLOCK] IN=eth0 OUT= MAC=52:54:00:12:34:56 SRC=198.51.100.23 DST=10.0.0.5 LEN=44 TOS=0x00 PREC=0x00 TTL=49 ID=1 PROTO=TCP SPT=41337 DPT=22 WINDOW=1024 RES=0x00 SYN URGP=0
+<span>ufw.log:19</span>  Dec 18 02:10:01 duka-web-01 kernel: [996655.692] [UFW BLOCK] IN=eth0 OUT= MAC=52:54:00:12:34:56 SRC=198.51.100.23 DST=10.0.0.5 LEN=44 TOS=0x00 PREC=0x00 TTL=49 ID=1 PROTO=TCP SPT=41337 DPT=23 WINDOW=1024 RES=0x00 SYN URGP=0
+<span>ufw.log:20</span>  Dec 18 02:10:02 duka-web-01 kernel: [444491.211] [UFW BLOCK] IN=eth0 OUT= MAC=52:54:00:12:34:56 SRC=198.51.100.23 DST=10.0.0.5 LEN=44 TOS=0x00 PREC=0x00 TTL=49 ID=1 PROTO=TCP SPT=41337 DPT=25 WINDOW=1024 RES=0x00 SYN URGP=0
+<span>ufw.log:41</span>  Dec 18 02:10:19 duka-web-01 kernel: [529299.572] [UFW BLOCK] IN=eth0 OUT= MAC=52:54:00:12:34:56 SRC=198.51.100.23 DST=10.0.0.5 LEN=44 TOS=0x00 PREC=0x00 TTL=49 ID=1 PROTO=TCP SPT=41337 DPT=27017 WINDOW=1024 RES=0x00 SYN URGP=0</pre></details></td><td class="subject">198.51.100.23</td><td class="when">18 Dec 2026 02:10:00 to 02:10:19</td><td><a href="https://attack.mitre.org/techniques/T1046/" target="_blank" rel="noopener">T1046</a></td></tr><tr><td><span class="sev medium">medium</span></td><td><div class="title">Path traversal</div><p class="summary">3 requests carrying path traversal payloads. All were refused or failed.</p><details><summary>Evidence</summary><pre><span>access.log:203</span>  198.51.100.4 - - [18/Dec/2026:04:00:00 +0300] &quot;GET /download?file=../../../../etc/passwd HTTP/1.1&quot; 403 162 &quot;-&quot; &quot;curl/8.5.0&quot;
+<span>access.log:204</span>  198.51.100.4 - - [18/Dec/2026:04:00:04 +0300] &quot;GET /download?file=..%2F..%2F..%2Fetc%2Fshadow HTTP/1.1&quot; 403 162 &quot;-&quot; &quot;curl/8.5.0&quot;
+<span>access.log:205</span>  198.51.100.4 - - [18/Dec/2026:04:00:08 +0300] &quot;GET /static/..%5c..%5cwindows%5cwin.ini HTTP/1.1&quot; 403 162 &quot;-&quot; &quot;curl/8.5.0&quot;</pre></details></td><td class="subject">198.51.100.4</td><td class="when">18 Dec 2026 04:00:00 to 04:00:08</td><td><a href="https://attack.mitre.org/techniques/T1190/" target="_blank" rel="noopener">T1190</a></td></tr><tr><td><span class="sev medium">medium</span></td><td><div class="title">Directory brute force</div><p class="summary">39 requests for pages that don&#x27;t exist in 13 seconds</p><details><summary>Evidence (showing 5 of 39)</summary><pre><span>access.log:228</span>  192.0.2.66 - - [18/Dec/2026:04:40:00 +0300] &quot;GET /admin HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;
+<span>access.log:229</span>  192.0.2.66 - - [18/Dec/2026:04:40:00 +0300] &quot;GET /wp-admin HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;
+<span>access.log:230</span>  192.0.2.66 - - [18/Dec/2026:04:40:01 +0300] &quot;GET /wp-login.php HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;
+<span>access.log:231</span>  192.0.2.66 - - [18/Dec/2026:04:40:01 +0300] &quot;GET /.env HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;
+<span>access.log:267</span>  192.0.2.66 - - [18/Dec/2026:04:40:13 +0300] &quot;GET /composer.json HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;</pre></details></td><td class="subject">192.0.2.66</td><td class="when">18 Dec 2026 04:40:00 to 04:40:13</td><td><a href="https://attack.mitre.org/techniques/T1595/003/" target="_blank" rel="noopener">T1595.003</a></td></tr><tr><td><span class="sev low">low</span></td><td><div class="title">Scanning tool</div><p class="summary">6 requests sent by sqlmap</p><details><summary>Evidence (showing 5 of 6)</summary><pre><span>access.log:181</span>  203.0.113.9 - - [18/Dec/2026:03:30:00 +0300] &quot;GET /products?id=1 HTTP/1.1&quot; 200 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;
+<span>access.log:182</span>  203.0.113.9 - - [18/Dec/2026:03:30:02 +0300] &quot;GET /products?id=1%27 HTTP/1.1&quot; 500 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;
+<span>access.log:183</span>  203.0.113.9 - - [18/Dec/2026:03:30:05 +0300] &quot;GET /products?id=1%27%20OR%20%271%27=%271 HTTP/1.1&quot; 200 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;
+<span>access.log:184</span>  203.0.113.9 - - [18/Dec/2026:03:30:06 +0300] &quot;GET /products?id=1%20UNION%20SELECT%20NULL,username,password%20FROM%20users-- HTTP/1.1&quot; 500 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;
+<span>access.log:186</span>  203.0.113.9 - - [18/Dec/2026:03:30:11 +0300] &quot;GET /products?id=1%20UNION%20SELECT%20table_name%20FROM%20information_schema.tables-- HTTP/1.1&quot; 500 1834 &quot;-&quot; &quot;sqlmap/1.8.2#stable (https://sqlmap.org)&quot;</pre></details></td><td class="subject">203.0.113.9</td><td class="when">18 Dec 2026 03:30:00 to 03:30:11</td><td><a href="https://attack.mitre.org/techniques/T1595/002/" target="_blank" rel="noopener">T1595.002</a></td></tr><tr><td><span class="sev low">low</span></td><td><div class="title">Scanning tool</div><p class="summary">40 requests sent by gobuster</p><details><summary>Evidence (showing 5 of 40)</summary><pre><span>access.log:228</span>  192.0.2.66 - - [18/Dec/2026:04:40:00 +0300] &quot;GET /admin HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;
+<span>access.log:229</span>  192.0.2.66 - - [18/Dec/2026:04:40:00 +0300] &quot;GET /wp-admin HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;
+<span>access.log:230</span>  192.0.2.66 - - [18/Dec/2026:04:40:01 +0300] &quot;GET /wp-login.php HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;
+<span>access.log:231</span>  192.0.2.66 - - [18/Dec/2026:04:40:01 +0300] &quot;GET /.env HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;
+<span>access.log:267</span>  192.0.2.66 - - [18/Dec/2026:04:40:13 +0300] &quot;GET /composer.json HTTP/1.1&quot; 404 0 &quot;-&quot; &quot;gobuster/3.6&quot;</pre></details></td><td class="subject">192.0.2.66</td><td class="when">18 Dec 2026 04:40:00 to 04:40:13</td><td><a href="https://attack.mitre.org/techniques/T1595/002/" target="_blank" rel="noopener">T1595.002</a></td></tr></tbody></table>
+<footer>Techniques link to MITRE ATT&amp;CK. Thresholds: window_minutes=10, ssh_failures=5, invalid_users=3, port_scan_ports=10, web_404s=20, sudo_denials=3, evidence_lines=5.</footer>
+</main>
+</body>
+</html>

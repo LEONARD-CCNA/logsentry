@@ -1,0 +1,11 @@
+# Copy to rules.toml and pass it with:  logsentry /var/log --config rules.toml
+# Every value is optional; anything left out keeps its default.
+
+[thresholds]
+window_minutes  = 10  # events from one source less than this far apart count as one incident
+ssh_failures    = 5   # failed SSH logins from one address
+invalid_users   = 3   # different non-existent usernames tried from one address
+port_scan_ports = 10  # different blocked ports probed by one address
+web_404s        = 20  # "page not found" responses to one address
+sudo_denials    = 3   # sudo refusals for one local user
+evidence_lines  = 5   # log lines kept as evidence for each alert

@@ -1,0 +1,111 @@
+Dec 17 22:00:00 duka-web-01 CRON[37474]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 17 22:05:00 duka-web-01 sshd[8806]: Accepted publickey for leonard from 10.0.0.12 port 43236 ssh2: ED25519 SHA256:q3bXv2kZ9hY
+Dec 17 22:05:01 duka-web-01 sshd[33932]: pam_unix(sshd:session): session opened for user leonard(uid=1000) by (uid=0)
+Dec 17 22:30:00 duka-web-01 CRON[28565]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 17 23:00:00 duka-web-01 CRON[52339]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 17 23:30:00 duka-web-01 CRON[38523]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 17 23:40:00 duka-web-01 sshd[21593]: Failed password for root from 192.0.2.200 port 39656 ssh2
+Dec 18 00:00:00 duka-web-01 CRON[36901]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 00:14:00 duka-web-01 sshd[38095]: Failed password for admin from 203.0.113.45 port 55395 ssh2
+Dec 18 00:14:04 duka-web-01 sshd[19969]: Failed password for admin from 203.0.113.45 port 52785 ssh2
+Dec 18 00:14:07 duka-web-01 sshd[9922]: Failed password for root from 203.0.113.45 port 42726 ssh2
+Dec 18 00:14:11 duka-web-01 sshd[3947]: Failed password for root from 203.0.113.45 port 41080 ssh2
+Dec 18 00:14:14 duka-web-01 sshd[43256]: Failed password for root from 203.0.113.45 port 60545 ssh2
+Dec 18 00:14:18 duka-web-01 sshd[33573]: Failed password for root from 203.0.113.45 port 59287 ssh2
+Dec 18 00:14:22 duka-web-01 sshd[52838]: Failed password for admin from 203.0.113.45 port 52607 ssh2
+Dec 18 00:14:25 duka-web-01 sshd[64552]: Failed password for root from 203.0.113.45 port 33941 ssh2
+Dec 18 00:14:28 duka-web-01 sshd[59252]: Failed password for admin from 203.0.113.45 port 41027 ssh2
+Dec 18 00:14:31 duka-web-01 sshd[23934]: Failed password for root from 203.0.113.45 port 38243 ssh2
+Dec 18 00:14:33 duka-web-01 sshd[4066]: Failed password for admin from 203.0.113.45 port 48431 ssh2
+Dec 18 00:14:36 duka-web-01 sshd[36057]: Failed password for root from 203.0.113.45 port 46626 ssh2
+Dec 18 00:14:39 duka-web-01 sshd[8261]: Failed password for root from 203.0.113.45 port 55442 ssh2
+Dec 18 00:14:43 duka-web-01 sshd[19961]: Failed password for root from 203.0.113.45 port 48206 ssh2
+Dec 18 00:14:45 duka-web-01 sshd[64829]: Failed password for admin from 203.0.113.45 port 46172 ssh2
+Dec 18 00:14:50 duka-web-01 sshd[32508]: Failed password for root from 203.0.113.45 port 43814 ssh2
+Dec 18 00:14:52 duka-web-01 sshd[46429]: Failed password for admin from 203.0.113.45 port 60093 ssh2
+Dec 18 00:14:55 duka-web-01 sshd[12038]: Failed password for admin from 203.0.113.45 port 54408 ssh2
+Dec 18 00:14:58 duka-web-01 sshd[46931]: Failed password for admin from 203.0.113.45 port 38677 ssh2
+Dec 18 00:15:01 duka-web-01 sshd[8523]: Failed password for root from 203.0.113.45 port 54453 ssh2
+Dec 18 00:15:04 duka-web-01 sshd[30620]: Failed password for root from 203.0.113.45 port 50862 ssh2
+Dec 18 00:15:09 duka-web-01 sshd[20493]: Failed password for admin from 203.0.113.45 port 43846 ssh2
+Dec 18 00:15:13 duka-web-01 sshd[36840]: Failed password for root from 203.0.113.45 port 54426 ssh2
+Dec 18 00:15:17 duka-web-01 sshd[46537]: Failed password for root from 203.0.113.45 port 43332 ssh2
+Dec 18 00:15:20 duka-web-01 sshd[43332]: Failed password for root from 203.0.113.45 port 43993 ssh2
+Dec 18 00:15:24 duka-web-01 sshd[64862]: Failed password for root from 203.0.113.45 port 40371 ssh2
+Dec 18 00:15:29 duka-web-01 sshd[60823]: Failed password for root from 203.0.113.45 port 51668 ssh2
+Dec 18 00:15:32 duka-web-01 sshd[18764]: Failed password for root from 203.0.113.45 port 39201 ssh2
+Dec 18 00:15:35 duka-web-01 sshd[54242]: Failed password for root from 203.0.113.45 port 47283 ssh2
+Dec 18 00:15:37 duka-web-01 sshd[27569]: Failed password for root from 203.0.113.45 port 50609 ssh2
+Dec 18 00:15:40 duka-web-01 sshd[26247]: Failed password for root from 203.0.113.45 port 49634 ssh2
+Dec 18 00:15:45 duka-web-01 sshd[50244]: Failed password for root from 203.0.113.45 port 55922 ssh2
+Dec 18 00:15:50 duka-web-01 sshd[6084]: Failed password for root from 203.0.113.45 port 33289 ssh2
+Dec 18 00:15:52 duka-web-01 sshd[4667]: Failed password for root from 203.0.113.45 port 40495 ssh2
+Dec 18 00:15:57 duka-web-01 sshd[19644]: Failed password for root from 203.0.113.45 port 48446 ssh2
+Dec 18 00:16:01 duka-web-01 sshd[14245]: Failed password for root from 203.0.113.45 port 33988 ssh2
+Dec 18 00:16:03 duka-web-01 sshd[12942]: Failed password for root from 203.0.113.45 port 55758 ssh2
+Dec 18 00:16:07 duka-web-01 sshd[61396]: Failed password for admin from 203.0.113.45 port 44955 ssh2
+Dec 18 00:16:10 duka-web-01 sshd[36561]: Failed password for admin from 203.0.113.45 port 35470 ssh2
+Dec 18 00:16:12 duka-web-01 sshd[1838]: Failed password for root from 203.0.113.45 port 49306 ssh2
+Dec 18 00:16:14 duka-web-01 sshd[64858]: Failed password for root from 203.0.113.45 port 39307 ssh2
+Dec 18 00:16:17 duka-web-01 sshd[4920]: Failed password for root from 203.0.113.45 port 46872 ssh2
+Dec 18 00:16:20 duka-web-01 sshd[61840]: Failed password for root from 203.0.113.45 port 49129 ssh2
+Dec 18 00:16:25 duka-web-01 sshd[6343]: Failed password for admin from 203.0.113.45 port 36910 ssh2
+Dec 18 00:16:29 duka-web-01 sshd[52167]: Failed password for admin from 203.0.113.45 port 46810 ssh2
+Dec 18 00:16:32 duka-web-01 sshd[55589]: Failed password for admin from 203.0.113.45 port 53954 ssh2
+Dec 18 00:20:00 duka-web-01 sshd[27032]: Failed password for root from 192.0.2.200 port 41009 ssh2
+Dec 18 00:30:00 duka-web-01 CRON[56207]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 01:00:00 duka-web-01 CRON[48876]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 01:00:00 duka-web-01 sshd[23784]: Failed password for root from 192.0.2.200 port 44454 ssh2
+Dec 18 01:05:00 duka-web-01 sshd[12282]: Failed password for deploy from 198.51.100.77 port 33961 ssh2
+Dec 18 01:05:33 duka-web-01 sshd[24033]: Failed password for ubuntu from 198.51.100.77 port 60827 ssh2
+Dec 18 01:06:10 duka-web-01 sshd[14206]: Failed password for deploy from 198.51.100.77 port 34978 ssh2
+Dec 18 01:06:38 duka-web-01 sshd[35681]: Failed password for git from 198.51.100.77 port 50898 ssh2
+Dec 18 01:07:00 duka-web-01 sshd[52046]: Failed password for deploy from 198.51.100.77 port 57773 ssh2
+Dec 18 01:07:26 duka-web-01 sshd[13993]: Failed password for backup from 198.51.100.77 port 38956 ssh2
+Dec 18 01:07:55 duka-web-01 sshd[53979]: Failed password for deploy from 198.51.100.77 port 60795 ssh2
+Dec 18 01:08:15 duka-web-01 sshd[6967]: Failed password for deploy from 198.51.100.77 port 38054 ssh2
+Dec 18 01:08:37 duka-web-01 sshd[63270]: Accepted password for deploy from 198.51.100.77 port 53301 ssh2
+Dec 18 01:10:00 duka-web-01 sshd[63347]: Accepted publickey for leonard from 10.0.0.12 port 49539 ssh2: ED25519 SHA256:q3bXv2kZ9hY
+Dec 18 01:10:01 duka-web-01 sshd[43414]: pam_unix(sshd:session): session opened for user leonard(uid=1000) by (uid=0)
+Dec 18 01:20:00 duka-web-01 sshd[54396]: Failed password for leonard from 10.0.0.12 port 55219 ssh2
+Dec 18 01:20:09 duka-web-01 sshd[33131]: Accepted password for leonard from 10.0.0.12 port 55030 ssh2
+Dec 18 01:30:00 duka-web-01 CRON[51893]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 01:40:00 duka-web-01 sshd[4274]: Invalid user test from 192.0.2.10 port 55545
+Dec 18 01:40:01 duka-web-01 sshd[25854]: Failed password for invalid user test from 192.0.2.10 port 45335 ssh2
+Dec 18 01:40:13 duka-web-01 sshd[8539]: Invalid user oracle from 192.0.2.10 port 37598
+Dec 18 01:40:14 duka-web-01 sshd[55865]: Failed password for invalid user oracle from 192.0.2.10 port 33103 ssh2
+Dec 18 01:40:25 duka-web-01 sshd[22971]: Invalid user postgres from 192.0.2.10 port 51267
+Dec 18 01:40:26 duka-web-01 sshd[42477]: Failed password for invalid user postgres from 192.0.2.10 port 58086 ssh2
+Dec 18 01:40:38 duka-web-01 sshd[47265]: Invalid user pi from 192.0.2.10 port 37744
+Dec 18 01:40:39 duka-web-01 sshd[36859]: Failed password for invalid user pi from 192.0.2.10 port 37087 ssh2
+Dec 18 01:40:47 duka-web-01 sshd[55174]: Invalid user ftpuser from 192.0.2.10 port 33464
+Dec 18 01:40:48 duka-web-01 sshd[33328]: Failed password for invalid user ftpuser from 192.0.2.10 port 54799 ssh2
+Dec 18 01:40:59 duka-web-01 sshd[4135]: Invalid user support from 192.0.2.10 port 35701
+Dec 18 01:41:00 duka-web-01 sshd[17470]: Failed password for invalid user support from 192.0.2.10 port 46176 ssh2
+Dec 18 01:41:08 duka-web-01 sshd[28328]: Invalid user user1 from 192.0.2.10 port 34864
+Dec 18 01:41:09 duka-web-01 sshd[9392]: Failed password for invalid user user1 from 192.0.2.10 port 46709 ssh2
+Dec 18 02:00:00 duka-web-01 CRON[51339]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 02:30:00 duka-web-01 CRON[33171]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 03:00:00 duka-web-01 CRON[50219]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 03:00:00 duka-web-01 sudo:  leonard : TTY=pts/0 ; PWD=/home/leonard ; USER=root ; COMMAND=/usr/bin/systemctl restart nginx
+Dec 18 03:30:00 duka-web-01 CRON[51664]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 04:00:00 duka-web-01 CRON[39438]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 04:30:00 duka-web-01 CRON[29907]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 05:00:00 duka-web-01 CRON[16724]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 05:25:00 duka-web-01 sudo:   intern : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/intern ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Dec 18 05:25:30 duka-web-01 sudo:   intern : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/intern ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Dec 18 05:25:54 duka-web-01 sudo:   intern : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/intern ; USER=root ; COMMAND=/usr/bin/passwd root
+Dec 18 05:26:39 duka-web-01 sudo:   intern : user NOT in sudoers ; TTY=pts/1 ; PWD=/home/intern ; USER=root ; COMMAND=/bin/bash
+Dec 18 05:30:00 duka-web-01 CRON[1166]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 05:50:00 duka-web-01 sshd[57360]: Accepted publickey for leonard from 10.0.0.12 port 36131 ssh2: ED25519 SHA256:q3bXv2kZ9hY
+Dec 18 05:50:01 duka-web-01 sshd[58941]: pam_unix(sshd:session): session opened for user leonard(uid=1000) by (uid=0)
+Dec 18 06:00:00 duka-web-01 CRON[41252]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 06:30:00 duka-web-01 CRON[6290]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 07:00:00 duka-web-01 CRON[8257]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 07:30:00 duka-web-01 CRON[19824]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 08:00:00 duka-web-01 CRON[54527]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 08:10:00 duka-web-01 sshd[15633]: Accepted publickey for leonard from 10.0.0.12 port 52462 ssh2: ED25519 SHA256:q3bXv2kZ9hY
+Dec 18 08:10:01 duka-web-01 sshd[41729]: pam_unix(sshd:session): session opened for user leonard(uid=1000) by (uid=0)
+Dec 18 08:30:00 duka-web-01 CRON[7425]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 09:00:00 duka-web-01 CRON[30468]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+Dec 18 09:30:00 duka-web-01 CRON[1752]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
