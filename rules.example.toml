@@ -8,4 +8,8 @@ invalid_users   = 3   # different non-existent usernames tried from one address
 port_scan_ports = 10  # different blocked ports probed by one address
 web_404s        = 20  # "page not found" responses to one address
 sudo_denials    = 3   # sudo refusals for one local user
+spray_addresses = 5   # different addresses each failing a few times against one account
 evidence_lines  = 5   # log lines kept as evidence for each alert
+
+# Addresses and networks that never raise an alert, such as your own vulnerability scanner.
+# ignore = ["10.0.0.40", "192.168.10.0/24"]

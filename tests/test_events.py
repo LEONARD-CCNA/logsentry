@@ -90,3 +90,38 @@ def test_reads_folders_and_gzip(tmp_path):
     events = list(read_events(collect_files([tmp_path]), Y))
     assert {e.source_ip for e in events} == {"203.0.113.45", "203.0.113.46"}
     assert events[0].origin.endswith(":1")
+
+
+def test_openssh_9_8_logs_as_sshd_session():
+    failed = parse_line("Dec 18 00:14:00 web sshd-session[381]: Failed password for root from 203.0.113.45 port 55395 ssh2", Y)
+    invalid = parse_line("Dec 18 00:14:00 web sshd-session[381]: Invalid user test from 192.0.2.10 port 55545", Y)
+    accepted = parse_line("Dec 18 00:14:00 web sshd-session[381]: Accepted publickey for leonard from 10.0.0.12 port 1 ssh2", Y)
+    assert [e.kind for e in (failed, invalid, accepted)] == ["ssh_failed", "ssh_invalid_user", "ssh_accepted"]
+
+
+def test_keyboard_interactive_failures_count():
+    e = parse_line("Dec 18 00:14:00 web sshd[1]: Failed keyboard-interactive/pam for root from 203.0.113.45 port 5 ssh2", Y)
+    assert (e.kind, e.fields["user"]) == ("ssh_failed", "root")
+
+
+def test_repeated_messages_are_counted_not_lost():
+    e = parse_line("Dec 18 00:14:00 web sshd[1]: message repeated 4 times: [ Failed password for root from 203.0.113.45 port 5 ssh2]", Y)
+    assert (e.kind, e.source_ip, e.repeat) == ("ssh_failed", "203.0.113.45", 4)
+
+
+def test_leap_day_lines_dont_stop_the_run():
+    e = parse_line("Feb 29 10:00:00 web sshd[1]: Failed password for root from 203.0.113.45 port 5 ssh2", 2026)
+    assert e.time == datetime(2024, 2, 29, 10, 0, 0)
+
+
+def test_impossible_dates_are_skipped():
+    assert parse_line("Feb 31 10:00:00 web sshd[1]: Failed password for root from 203.0.113.45 port 5 ssh2", Y) is None
+    assert parse_line('1.2.3.4 - - [99/Dec/2026:10:00:00 +0300] "GET / HTTP/1.1" 200 5 "-" "x"', Y) is None
+
+
+def test_december_logs_read_in_january_belong_to_last_year(tmp_path):
+    log = tmp_path / "auth.log"
+    log.write_text("Dec 31 23:59:00 web sshd[1]: Failed password for root from 203.0.113.45 port 5 ssh2\n"
+                   "Jan  1 00:01:00 web sshd[1]: Failed password for root from 203.0.113.45 port 5 ssh2\n")
+    times = [e.time for e in read_events([log], 2027, not_after=datetime(2027, 1, 1, 8, 0))]
+    assert times == [datetime(2026, 12, 31, 23, 59), datetime(2027, 1, 1, 0, 1)]

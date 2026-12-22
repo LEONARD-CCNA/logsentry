@@ -124,3 +124,36 @@ def test_unknown_setting_is_rejected():
 def test_alerts_sorted_by_severity():
     evs = [http(0, "192.0.2.66", "/", 200, agent="nmap")] + [failed(i) for i in range(5)]
     assert [a.severity for a in run_rules(evs)] == ["high", "low"]
+
+
+def test_folded_repeats_reach_the_threshold():
+    one = failed(0)
+    folded = Event(one.time + timedelta(seconds=5), one.kind, one.source_ip, one.raw, one.origin, one.fields, repeat=4)
+    (alert,) = run_rules([one, folded])
+    assert alert.rule == "ssh-brute-force"
+    assert alert.count == 5
+    assert alert.summary.startswith("5 failed SSH logins")
+
+
+def test_password_spray_from_many_quiet_addresses():
+    evs = [failed(i * 20, ip=f"198.51.100.{i}", user="grace") for i in range(5)]
+    (alert,) = run_rules(evs)
+    assert (alert.rule, alert.subject, alert.severity) == ("ssh-password-spray", "grace", "high")
+    assert run_rules(evs[:4]) == []
+
+
+def test_spray_ignores_names_that_dont_exist():
+    evs = [failed(i * 20, ip=f"198.51.100.{i}", user="oracle", invalid=True) for i in range(8)]
+    assert run_rules(evs) == []
+
+
+def test_ignored_networks_raise_nothing():
+    s = Settings.from_mapping({"ignore": ["203.0.113.0/24"]})
+    assert run_rules([failed(i * 5) for i in range(9)], s) == []
+    assert rules_hit(run_rules([failed(i * 5, ip="198.51.100.9") for i in range(9)], s)) == ["ssh-brute-force"]
+
+
+def test_a_bad_ignore_entry_is_refused():
+    import pytest
+    with pytest.raises(ValueError):
+        Settings.from_mapping({"ignore": ["not-an-address"]})

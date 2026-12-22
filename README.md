@@ -46,6 +46,7 @@ You can also run it without installing: `python -m logsentry samples --year 2026
 |---|---|---|---|
 | SSH brute force | High | 5+ failed SSH logins from one address | [T1110.001](https://attack.mitre.org/techniques/T1110/001/) |
 | Successful login after brute force | Critical | that same address then logs in | [T1078](https://attack.mitre.org/techniques/T1078/) |
+| Distributed SSH guessing | High | 5+ addresses each fail a few times against the same real account, all staying under the brute-force limit | [T1110.003](https://attack.mitre.org/techniques/T1110/003/) |
 | SSH username guessing | Medium | 3+ different non-existent usernames from one address | [T1110.003](https://attack.mitre.org/techniques/T1110/003/) |
 | Port scan | Medium | 10+ different ports blocked by the firewall for one address | [T1046](https://attack.mitre.org/techniques/T1046/) |
 | SQL injection, path traversal, cross-site scripting, command injection | High if the server answered with success, medium if it refused | a request carries that kind of payload | [T1190](https://attack.mitre.org/techniques/T1190/) |
@@ -60,6 +61,8 @@ cp rules.example.toml rules.toml
 logsentry /var/log --config rules.toml
 ```
 
+The same file can hold an `ignore` list of addresses and networks that never raise an alert, such as your own vulnerability scanner.
+
 ## Logs it reads
 
 | Source | Typical file |
@@ -68,7 +71,7 @@ logsentry /var/log --config rules.toml
 | UFW firewall | `/var/log/ufw.log`, or kernel lines in `/var/log/syslog` |
 | Apache and Nginx | `access.log` in the standard "combined" format |
 
-Point it at files or whole folders. Rotated `.gz` files are read too, and each line is recognised on its own, so a folder can mix all three. Both the classic `Dec 18 00:14:00` syslog timestamp and the newer ISO 8601 one are understood. Classic syslog lines don't record the year, so pass `--year` when you analyse old logs.
+Point it at files or whole folders. Rotated `.gz` files are read too, and each line is recognised on its own, so a folder can mix all three. Both the classic `Dec 18 00:14:00` syslog timestamp and the newer ISO 8601 one are understood. Classic syslog lines don't record the year, so each gets the most recent year that fits: December's logs read in January are dated to December. Pass `--year` when you analyse older ones. SSH lines are recognised from both `sshd` and `sshd-session`, the name OpenSSH has logged under since 9.8, and lines rsyslog folds into "message repeated 4 times" count as four.
 
 ## Using it on a real server
 
@@ -90,7 +93,7 @@ sudo logsentry /var/log --fail-on critical --json /var/tmp/alerts.json || mail -
 | `--min-severity LEVEL` | hide alerts below `low`, `medium`, `high` or `critical` |
 | `--fail-on LEVEL` | exit with status 2 if any alert is at or above LEVEL |
 | `--config FILE` | load thresholds from a TOML file |
-| `--year YEAR` | year for syslog lines, which don't record one |
+| `--year YEAR` | year for syslog lines, which don't record one (default: the most recent that fits) |
 
 ## How it works
 
@@ -116,7 +119,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-There are 37 tests covering each log format, each rule's threshold and the noise it must ignore, the command line, and HTML escaping. GitHub Actions runs them on Python 3.11, 3.12 and 3.13 on every push, then scans the sample logs and keeps the report as a build artifact.
+There are 48 tests covering each log format, each rule's threshold and the noise it must ignore, the command line, and HTML escaping. GitHub Actions runs them on Python 3.11, 3.12 and 3.13 on every push, then scans the sample logs and keeps the report as a build artifact.
 
 ## What I practised
 

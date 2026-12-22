@@ -16,8 +16,9 @@ from __future__ import annotations
 
 import gzip
 import re
-from dataclasses import dataclass, field
-from datetime import datetime
+from calendar import isleap
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Iterable, Iterator
 from urllib.parse import unquote_plus
@@ -33,6 +34,7 @@ class Event:
     raw: str
     origin: str  # "file:line", so every alert can point back at its evidence
     fields: dict = field(default_factory=dict, compare=False, hash=False)
+    repeat: int = 1  # rsyslog folds identical lines into "message repeated N times"
 
 
 # --- timestamps -------------------------------------------------------------
@@ -45,19 +47,32 @@ def _split_syslog(line: str, year: int) -> tuple[datetime, str] | None:
     """Return (timestamp, message) for a syslog line in either common format."""
     m = _ISO_TS.match(line)
     if m:
-        return datetime.fromisoformat(m["iso"]), m["rest"]
+        try:
+            return datetime.fromisoformat(m["iso"]), m["rest"]
+        except ValueError:
+            return None
     m = _SYSLOG_TS.match(line)
     if m:
-        ts = datetime.strptime(f"{year} {m['mon']} {int(m['day'])} {m['time']}", "%Y %b %d %H:%M:%S")
-        return ts, m["rest"]
+        try:
+            return datetime.strptime(f"{year} {m['mon']} {int(m['day'])} {m['time']}", "%Y %b %d %H:%M:%S"), m["rest"]
+        except ValueError:
+            if m["mon"] != "Feb" or int(m["day"]) != 29:
+                return None  # not a date at all, so not a log line we can place in time
+        # 29 February in a year that hasn't got one: the line is from the last leap year.
+        while not isleap(year):
+            year -= 1
+        return datetime.strptime(f"{year} Feb 29 {m['time']}", "%Y %b %d %H:%M:%S"), m["rest"]
     return None
 
 
 # --- auth.log: sshd and sudo -----------------------------------------------
 
-_SSH_FAILED = re.compile(r"sshd\[\d+\]: Failed (?:password|publickey) for (?P<invalid>invalid user )?(?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+) port \d+")
-_SSH_INVALID = re.compile(r"sshd\[\d+\]: Invalid user (?P<user>\S*) from (?P<ip>[\d.:a-fA-F]+)")
-_SSH_ACCEPTED = re.compile(r"sshd\[\d+\]: Accepted (?P<method>\S+) for (?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+) port \d+")
+# OpenSSH 9.8 split the server in two, and logins are now logged by "sshd-session" rather than "sshd".
+_SSHD = r"sshd(?:-session)?\[\d+\]: "
+_REPEATED = re.compile(r"(\]: )message repeated (?P<times>\d+) times: \[ ?(?P<message>.*?)\]$")
+_SSH_FAILED = re.compile(_SSHD + r"Failed (?:password|publickey|keyboard-interactive(?:/\w+)?) for (?P<invalid>invalid user )?(?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+) port \d+")
+_SSH_INVALID = re.compile(_SSHD + r"Invalid user (?P<user>\S*) from (?P<ip>[\d.:a-fA-F]+)")
+_SSH_ACCEPTED = re.compile(_SSHD + r"Accepted (?P<method>\S+) for (?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+) port \d+")
 _SUDO_DENIED = re.compile(r"sudo(?:\[\d+\])?:\s+(?P<user>\S+) : (?:user NOT in sudoers|\d+ incorrect password attempts?)\s*;.*?COMMAND=(?P<command>.*)$")
 
 
@@ -99,7 +114,10 @@ def _parse_access(line: str) -> Event | None:
     m = _ACCESS.match(line)
     if not m:
         return None
-    ts = datetime.strptime(m["ts"], "%d/%b/%Y:%H:%M:%S %z").replace(tzinfo=None)
+    try:
+        ts = datetime.strptime(m["ts"], "%d/%b/%Y:%H:%M:%S %z").replace(tzinfo=None)
+    except ValueError:
+        return None
     return Event(
         time=ts,
         kind="http_request",
@@ -132,11 +150,15 @@ def parse_line(line: str, year: int, origin: str = "") -> Event | None:
     if split is None:
         return None
     ts, msg = split
+    repeat = 1
+    if m := _REPEATED.search(msg):
+        repeat = max(1, int(m["times"]))
+        msg = msg[: m.end(1)] + m["message"]
     parsed = _parse_auth(msg) or _parse_ufw(msg)
     if parsed is None:
         return None
     kind, ip, fields = parsed
-    return Event(ts, kind, ip, line, origin, fields)
+    return Event(ts, kind, ip, line, origin, fields, repeat)
 
 
 def _open(path: Path) -> Iterable[str]:
@@ -145,14 +167,23 @@ def _open(path: Path) -> Iterable[str]:
     return path.open("r", encoding="utf-8", errors="replace")
 
 
-def read_events(paths: Iterable[Path], year: int) -> Iterator[Event]:
-    """Yield every recognised event from the given files, in file order."""
+def read_events(paths: Iterable[Path], year: int, not_after: datetime | None = None) -> Iterator[Event]:
+    """Yield every recognised event from the given files, in file order.
+
+    Syslog lines carry no year. With ``not_after`` (normally now), a line that would land more than a day in the
+    future is taken to be from the year before, so December's logs read in January keep their real date.
+    """
+    limit = not_after + timedelta(days=1) if not_after else None
     for path in paths:
         with _open(path) as handle:
             for number, line in enumerate(handle, start=1):
                 event = parse_line(line, year, origin=f"{path.name}:{number}")
-                if event is not None:
-                    yield event
+                if event is None:
+                    continue
+                if limit and event.time > limit and _SYSLOG_TS.match(line):
+                    earlier = parse_line(line, year - 1, origin=event.origin)
+                    event = earlier or replace(event)
+                yield event
 
 
 def collect_files(targets: Iterable[str | Path]) -> list[Path]:

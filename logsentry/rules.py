@@ -9,6 +9,7 @@ TOML file, so they can be tuned without touching code.
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field, fields
@@ -28,7 +29,9 @@ class Settings:
     port_scan_ports: int = 10
     web_404s: int = 20
     sudo_denials: int = 3
+    spray_addresses: int = 5
     evidence_lines: int = 5
+    ignore: tuple[str, ...] = ()  # addresses and networks that never raise an alert
 
     @property
     def window(self) -> timedelta:
@@ -40,7 +43,24 @@ class Settings:
         unknown = set(data) - known
         if unknown:
             raise ValueError(f"Unknown setting(s): {', '.join(sorted(unknown))}")
-        return cls(**{k: int(v) for k, v in data.items()})
+        values: dict = {k: int(v) for k, v in data.items() if k != "ignore"}
+        if "ignore" in data:
+            entries = data["ignore"]
+            if not isinstance(entries, list):
+                raise ValueError('ignore must be a list, such as ["10.0.0.0/24"]')
+            for entry in entries:
+                ipaddress.ip_network(entry, strict=False)  # raises ValueError with a readable message
+            values["ignore"] = tuple(entries)
+        return cls(**values)
+
+    def ignores(self, ip: str | None) -> bool:
+        if not self.ignore or not ip:
+            return False
+        try:
+            address = ipaddress.ip_address(ip)
+        except ValueError:
+            return False
+        return any(address in ipaddress.ip_network(n, strict=False) for n in self.ignore)
 
 
 @dataclass
@@ -103,7 +123,12 @@ def _sample(evs: list[Event], n: int) -> list[Event]:
 
 
 def _alert(rule, title, severity, attack_id, subject, evs, summary, s: Settings) -> Alert:
-    return Alert(rule, title, severity, attack_id, subject, evs[0].time, evs[-1].time, len(evs), summary, _sample(evs, s.evidence_lines))
+    return Alert(rule, title, severity, attack_id, subject, evs[0].time, evs[-1].time, _total(evs), summary, _sample(evs, s.evidence_lines))
+
+
+def _total(evs: list[Event]) -> int:
+    """How many times it happened, counting lines rsyslog folded together."""
+    return sum(e.repeat for e in evs)
 
 
 def _plural(n: int, word: str) -> str:
@@ -129,14 +154,14 @@ def ssh_brute_force(events: list[Event], s: Settings) -> list[Alert]:
 
     for ip, evs in failures.items():
         for inc in incidents(evs, s.window):
-            if len(inc) < s.ssh_failures:
+            if _total(inc) < s.ssh_failures:
                 continue
             if all(e.fields["invalid_user"] for e in inc) and not successes.get(ip):
                 continue  # only made-up usernames: the username-guessing rule reports this
             users = sorted({e.fields["user"] for e in inc})
             alerts.append(_alert(
                 "ssh-brute-force", "SSH brute force", "high", "T1110.001", ip, inc,
-                f"{len(inc)} failed SSH logins in {_span(inc)} against {_plural(len(users), 'account')}: {', '.join(users[:5])}"
+                f"{_total(inc)} failed SSH logins in {_span(inc)} against {_plural(len(users), 'account')}: {', '.join(users[:5])}"
                 + ("…" if len(users) > 5 else ""),
                 s,
             ))
@@ -147,7 +172,7 @@ def ssh_brute_force(events: list[Event], s: Settings) -> list[Alert]:
                 alerts.append(Alert(
                     "ssh-login-after-brute-force", "Successful login after brute force", "critical", "T1078",
                     ip, inc[0].time, win.time, 1,
-                    f"{ip} logged in as '{win.fields['user']}' ({win.fields['method']}) after {len(inc)} failures. "
+                    f"{ip} logged in as '{win.fields['user']}' ({win.fields['method']}) after {_total(inc)} failures. "
                     "Treat the account as compromised until proven otherwise.",
                     [inc[-1], win],
                 ))
@@ -167,6 +192,28 @@ def ssh_user_enumeration(events: list[Event], s: Settings) -> list[Alert]:
                     f"Tried {len(names)} usernames that don't exist: {', '.join(names[:6])}" + ("…" if len(names) > 6 else ""),
                     s,
                 ))
+    return alerts
+
+
+def ssh_password_spray(events: list[Event], s: Settings) -> list[Alert]:
+    """Many addresses failing against one real account. Each stays under the brute-force limit, so together
+    they'd go unnoticed; that's how botnets get past tools that count failures per address."""
+    alerts = []
+    groups = _by_key(events, {"ssh_failed"}, lambda e: None if e.fields["invalid_user"] else e.fields["user"])
+    for user, evs in groups.items():
+        for inc in incidents(evs, s.window):
+            per_address: dict[str, int] = defaultdict(int)
+            for e in inc:
+                per_address[e.source_ip or "?"] += e.repeat
+            quiet = sorted(ip for ip, n in per_address.items() if n < s.ssh_failures)
+            if len(quiet) < s.spray_addresses:
+                continue
+            part = [e for e in inc if e.source_ip in quiet]
+            alerts.append(_alert(
+                "ssh-password-spray", "Distributed SSH guessing", "high", "T1110.003", user, part,
+                f"{len(quiet)} addresses made {_total(part)} failed logins as '{user}' in {_span(part)}, each too few to "
+                f"stand out: {', '.join(quiet[:5])}" + ("…" if len(quiet) > 5 else ""), s,
+            ))
     return alerts
 
 
@@ -250,22 +297,22 @@ def sudo_abuse(events: list[Event], s: Settings) -> list[Alert]:
     groups = _by_key(events, {"sudo_denied"}, lambda e: e.fields["user"])
     for user, evs in groups.items():
         for inc in incidents(evs, s.window):
-            if len(inc) >= s.sudo_denials:
+            if _total(inc) >= s.sudo_denials:
                 commands = sorted({e.fields["command"] for e in inc})
                 alerts.append(_alert(
                     "sudo-abuse", "Repeated sudo denials", "high", "T1548.003", user, inc,
-                    f"'{user}' was refused root {len(inc)} times. Commands tried: {'; '.join(commands[:3])}", s,
+                    f"'{user}' was refused root {_total(inc)} times. Commands tried: {'; '.join(commands[:3])}", s,
                 ))
     return alerts
 
 
-RULES = [ssh_brute_force, ssh_user_enumeration, port_scan, web_attacks, web_content_discovery, sudo_abuse]
+RULES = [ssh_brute_force, ssh_password_spray, ssh_user_enumeration, port_scan, web_attacks, web_content_discovery, sudo_abuse]
 
 
 def run_rules(events: Iterable[Event], settings: Settings | None = None) -> list[Alert]:
     """Run every rule and return alerts, most severe first, then oldest first."""
     s = settings or Settings()
-    evs = sorted(events, key=lambda e: e.time)
+    evs = sorted((e for e in events if not s.ignores(e.source_ip)), key=lambda e: e.time)
     alerts = [a for rule in RULES for a in rule(evs, s)]
     alerts.sort(key=lambda a: (-SEVERITY_ORDER[a.severity], a.first_seen, a.subject))
     return alerts

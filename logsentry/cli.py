@@ -21,8 +21,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="Find brute force, port scans, web attacks and sudo abuse in Linux and web server logs.",
     )
     p.add_argument("paths", nargs="+", help="log files or folders (.gz files are read too)")
-    p.add_argument("--year", type=int, default=datetime.now().year,
-                   help="year for syslog lines, which don't record one (default: this year)")
+    p.add_argument("--year", type=int,
+                   help="year for syslog lines, which don't record one (default: the most recent year that fits)")
     p.add_argument("--config", type=Path, help="TOML file of thresholds, see rules.example.toml")
     p.add_argument("--html", type=Path, metavar="FILE", help="write an HTML report to FILE")
     p.add_argument("--json", type=Path, metavar="FILE", help="write alerts as JSON to FILE")
@@ -52,7 +52,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"logsentry: {exc}", file=sys.stderr)
         return 1
 
-    events = list(read_events(files, args.year))
+    now = datetime.now()
+    events = list(read_events(files, args.year or now.year, not_after=None if args.year else now))
     alerts = [a for a in run_rules(events, settings)
               if SEVERITY_ORDER[a.severity] >= SEVERITY_ORDER[args.min_severity]]
 
@@ -63,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         "first_event": min(times).strftime("%d %b %Y %H:%M") if times else None,
         "last_event": max(times).strftime("%d %b %Y %H:%M") if times else None,
         "generated": datetime.now().strftime("%d %b %Y %H:%M"),
-        "thresholds": ", ".join(f"{k}={v}" for k, v in asdict(settings).items()),
+        "thresholds": ", ".join(f"{k}={' '.join(v) if isinstance(v, tuple) else v}" for k, v in asdict(settings).items() if v != ()),
     }
 
     colour = sys.stdout.isatty() and not args.no_colour
